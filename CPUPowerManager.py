@@ -16,6 +16,7 @@ PERFORMANCE_PLAN = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
 imageG = PIL.Image.open("green.png")
 imageR = PIL.Image.open("red.png")
 eco_mode = None
+check_target_apps = True
 stop_event = threading.Event()
 editor_queue = queue.Queue()
 target_exes_lock = threading.Lock()
@@ -89,6 +90,10 @@ def target_exe_is_running():
 
 def monitor_apps():
     while not stop_event.is_set():
+        if not check_target_apps:
+            stop_event.wait(1)
+            continue
+
         if target_exe_is_running():
             set_performance_mode()
         else:
@@ -106,6 +111,13 @@ def action():
 
 def open_target_apps_editor():
     editor_queue.put("open")
+
+
+def toggle_check_target_apps():
+    global check_target_apps
+
+    check_target_apps = not check_target_apps
+    icon.update_menu()
 
 
 def run_editor_ui():
@@ -207,6 +219,7 @@ def action2():
 
 menu = (
     item('ChangeMode', action,default=True,visible=False),
+    item('Check For Target Apps', toggle_check_target_apps, checked=lambda _: check_target_apps),
     item('Change Target Apps', open_target_apps_editor),
     item('Close', action2)
 )
